@@ -9,6 +9,8 @@ import {
 import { getExludedFiles } from "./config";
 
 export class HiddenFilesProvider implements TreeDataProvider<TreeItem> {
+  private searchText: string = "";
+
   constructor() {}
 
   getTreeItem(element: TreeItem): TreeItem {
@@ -18,7 +20,13 @@ export class HiddenFilesProvider implements TreeDataProvider<TreeItem> {
   getChildren(element?: TreeItem) {
     const files = getExludedFiles();
 
-    return files.map((file) => {
+    const filteredFiles = this.searchText
+      ? files.filter((f) =>
+          f.toLowerCase().includes(this.searchText.toLowerCase())
+        )
+      : files;
+
+    return filteredFiles.map((file) => {
       const item = new File(file, {
         command: "hide-files.show",
         title: "Show",
@@ -27,6 +35,11 @@ export class HiddenFilesProvider implements TreeDataProvider<TreeItem> {
 
       return item;
     });
+  }
+
+  setSearch(text?: string) {
+    this.searchText = text ?? "";
+    this.refresh();
   }
 
   private _onDidChangeTreeData: EventEmitter<

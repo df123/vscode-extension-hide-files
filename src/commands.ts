@@ -1,4 +1,4 @@
-import { ExtensionContext, commands } from "vscode";
+import { ExtensionContext, commands, window } from "vscode";
 import { excludeFiles, includeFile } from "./config";
 import { $log, hiddenFilesProvider } from "./utils";
 
@@ -33,11 +33,51 @@ export const refresh = (): void => {
   }, 1000);
 };
 
+export const searchHidden = (): void => {
+  const input = window.createInputBox();
+  input.placeholder = "Search hidden files";
+  input.prompt = "Type to filter hidden files (ESC to clear)";
+
+  let keepFilter = false;
+
+  const onChange = (value: string) => {
+    try {
+      if (hiddenFilesProvider && typeof (hiddenFilesProvider as any).setSearch === "function") {
+        (hiddenFilesProvider as any).setSearch(value);
+      }
+    } catch (e) {
+      $log(e);
+    }
+  };
+
+  input.onDidChangeValue(onChange);
+
+  input.onDidAccept(() => {
+    keepFilter = true;
+    input.hide();
+  });
+
+  input.onDidHide(() => {
+    // clear search when input is closed with ESC
+    try {
+      if (!keepFilter && hiddenFilesProvider && typeof (hiddenFilesProvider as any).setSearch === "function") {
+        (hiddenFilesProvider as any).setSearch("");
+      }
+    } catch (e) {
+      $log(e);
+    }
+    input.dispose();
+  });
+
+  input.show();
+};
+
 export const registerCommands = (context: ExtensionContext) => {
   const hideFilesCommands: Array<[string, (...args: any[]) => any]> = [
     ["hide-files.hide", hide],
     ["hide-files.show", show],
     ["hide-files.refresh", refresh],
+    ["hide-files.search", searchHidden],
   ];
 
   for (const [command, handler] of hideFilesCommands) {

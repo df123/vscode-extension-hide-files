@@ -2,7 +2,7 @@
   "name": "hide-files",
   "displayName": "Hide files",
   "description": "Exclude files that are occasionally used from being displayed in the explorer",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "engines": {
     "vscode": "^1.63.0"
   },
@@ -33,7 +33,7 @@
         }
       ]
     },
-    "menus": {
+      "menus": {
       "explorer/context": [
         {
           "command": "hide-files.hide",
@@ -41,6 +41,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "hide-files.search",
+          "when": "view == hidden-files",
+          "group": "navigation"
+        },
         {
           "command": "hide-files.refresh",
           "when": "view == hidden-files",
@@ -64,6 +69,10 @@
           "light": "resources/light/refresh.svg",
           "dark": "resources/dark/refresh.svg"
         }
+      },
+      {
+        "command": "hide-files.search",
+        "title": "Search"
       }
     ]
   },
